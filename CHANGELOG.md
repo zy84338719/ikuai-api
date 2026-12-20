@@ -2,6 +2,46 @@
 
 ## Unreleased
 
+## v1.6.0 — 2026-12-20
+
+Extends the root `/Action/call` typed service layer to cover the remaining
+iKuai 4.0 management pages beyond `ikuai-cli`, organized cleanly into three
+cohesive services sharing the `ActionCaller` contract.
+
+### Added
+
+- **Typed `service.AdminService`** (`service/admin.go`):
+  - **API Tokens** (`api_tokens`, `/loginManagementApiToken` & `/apiTokenAdd`):
+    `ListAPITokens`, `GetAPITokenStatus`, `CreateAPIToken`, `DeleteAPIToken`.
+  - **Custom Protocols** (`dprotos`, `dprotos_l7`): `ListCustomProtocols`,
+    `CustomProtocolAction`, `ListAdvancedCustomProtocols`, `AdvancedCustomProtocolAction`.
+  - **Notification Push** (`notice_temp`/`notice_cycle`/`notice_remind`/`notice_expires`):
+    `ListNoticeTemplates`, `ListNoticeRules`, `NoticeRuleAction`.
+  - **System Admin**: `ListDDNS`/`DDNSAction`, `ListRebootPlans`/`RebootPlanAction`,
+    `ListWOL`/`WOLAction`, `GetAutoBackup`, `GetSSLCertificate`,
+    `GetCloudFirewallStatus`, `GetWatchdog`.
+
+- **Typed `service.StorageService`** (`service/storage.go`):
+  - **File Management** (`file_mgmt`): `ListFiles`, `CreateDir`, `RemoveFile`,
+    `RenameFile`, `FileDownloadPath`.
+  - **RAID Management** (`raid_mgmt`): `ListRAID`, `UpdateRAID`, `DeleteRAID`.
+  - **App Market** (`appmarket`): `AppMarketStatus`, `ListAppMarket`, `AppMarketAction`.
+  - **Double Hot Standby / VRRP** (`vrrp_config`): `GetVRRP`, `SaveVRRP`,
+    `VRRPWebSync`, `VRRPPower`.
+
+- **Typed `service.ToolsService`** (`service/tools.go`):
+  - **Packet Capture** (`tcpdump`): `ListCaptures`, `ListCaptureInterfaces`,
+    `GetCaptureDetail`, `CaptureAction`.
+  - **Multicast / IPTV / UDPXY** (`igmp_proxy`, `iptv`, `udp_proxy`):
+    `GetMulticastConfig`, `SaveIGMPProxy`, `SaveIPTV`, `UDPXYAction`.
+  - **Network Diagnostics**: `ListDiagnosticInterfaces`, `StartPing`/`StopPing`/`GetPingStatus`,
+    `StartTraceroute`/`StopTraceroute`/`GetTracerouteStatus`,
+    `GetSpeedtestInfo`/`StartSpeedtest`/`StopSpeedtest`,
+    `GetIperfInfo`/`SaveIperfServer`/`StartIperf`/`StopIperf`.
+
+- **Accessors & tests**: `APIClient.Admin()`/`ActionAPI.Admin()`, `APIClient.Storage()`/`ActionAPI.Storage()`,
+  `APIClient.Tools()`/`ActionAPI.Tools()`, and unit test suite (`service/extra_test.go`).
+
 ## v1.5.0 — 2026-12-20
 
 Adds typed iKuai 4.0 **Disk & Partition Management** (`service.DiskService`)
