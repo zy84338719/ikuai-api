@@ -32,3 +32,18 @@ func dryRunPreview(method, p string, body any, params map[string]string) []byte 
 	raw, _ := json.Marshal(preview)
 	return raw
 }
+
+// dryRunActionPreview renders the JSON preview for POST /Action/call in DryRun
+// mode so dry-run semantics live in one place.
+func dryRunActionPreview(funcName, action string, param any) []byte {
+	preview := map[string]any{
+		"dry_run":   true,
+		"method":    "POST",
+		"path":      "/Action/call",
+		"func_name": funcName,
+		"action":    action,
+		"param":     param,
+	}
+	raw, _ := json.Marshal(preview)
+	return raw
+}

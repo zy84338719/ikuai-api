@@ -1,6 +1,7 @@
 package ikuaiapi
 
 import (
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -259,6 +260,15 @@ func (e *APIError) Unwrap() error {
 	return e.BizError
 }
 
+// Is matches sentinel errors attached via WithCause without breaking the
+// Unwrap() -> *BizError type-identity contract required by oekit.
+func (e *APIError) Is(target error) bool {
+	if e == nil || e.cause == nil {
+		return false
+	}
+	return oekerrors.Is(e.cause, target)
+}
+
 // Biz returns the oekit business error for this failure, constructing it if
 // the APIError was built as a literal.
 func (e *APIError) Biz() *oekerrors.BizError {
@@ -313,6 +323,18 @@ func (e *APIError) IsBadRequest() bool {
 		return false
 	}
 	return badRequestCodes[e.Code]
+}
+
+// IsNotFound reports whether the router returned HTTP 404 (endpoint or resource
+// not present on this firmware build).
+func (e *APIError) IsNotFound() bool {
+	return e != nil && e.HTTPStatus == http.StatusNotFound
+}
+
+// IsConflict reports whether the operation conflicted with existing router
+// state (HTTP 409 or iKuai in-use business code 1005).
+func (e *APIError) IsConflict() bool {
+	return e != nil && (e.HTTPStatus == http.StatusConflict || e.Code == 1005)
 }
 
 // IsRetryable reports whether a caller may safely retry the request that
@@ -381,6 +403,15 @@ var (
 	ErrEmptyResponse = oekerrors.New("ikuaiapi: empty response")
 	// ErrNoObject reports a response that decoded but held no object.
 	ErrNoObject = oekerrors.New("ikuaiapi: response contains no object")
+	// ErrActionCredentialsRequired reports an /Action/login attempt without
+	// configured router web admin credentials.
+	ErrActionCredentialsRequired = oekerrors.New("ikuaiapi: router web username/password required for /Action/login")
+	// ErrResourceInUse reports an attempt to delete a Docker image or network
+	// still referenced by one or more containers.
+	ErrResourceInUse = oekerrors.New("ikuaiapi: resource is currently in use")
+	// ErrNotFound reports that a requested resource (such as a VM or container)
+	// does not exist on the router.
+	ErrNotFound = oekerrors.New("ikuaiapi: resource not found")
 )
 
 func writeInt(b *strings.Builder, n int) {

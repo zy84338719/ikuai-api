@@ -1,7 +1,7 @@
 # ikuai-api
 
 > Go SDK for the iKuai v4.0 REST API — routers running iKuai OS 4.x.
-> 157 endpoints · typed query helpers per dialect · per-endpoint body contracts.
+> 157 REST endpoints + root /Action/call ActionClient (Docker & QEMU/KVM Virtual Machines) · typed query helpers per dialect · per-endpoint body contracts.
 
 ikuai-api 是 iKuai 路由器 v4 本地管理 API 的 Go SDK。它把「固件到底要什么」这类隐性知识编码进目录与 schema，而不是留给调用方去试错。
 

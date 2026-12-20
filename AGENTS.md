@@ -1,7 +1,7 @@
 # AGENTS.md — ikuai-api
 
 > Go SDK for the iKuai v4.0 REST API (routers running iKuai OS 4.x).
-> 当前版本：`v1.3.5` · module：`github.com/zy84338719/ikuai-api`
+> 当前版本：`v1.4.0` · module：`github.com/zy84338719/ikuai-api`
 
 本仓遵循 [oekit](https://oekit.github.io) 的工程规范：分层契约、错误处理红线、SDK 包日志规则、生命周期签名、零外部依赖门禁。
 
@@ -42,8 +42,13 @@
 
 ### 生命周期
 
-- `Close(ctx context.Context) error` + `sync.Once` 幂等（见 `Client.Close`）。
+- `Close(ctx context.Context) error` + `sync.Once` 幂等（见 `Client.Close`、`ActionClient.Close`）。
 - 新增可关闭的资源遵循同签名。
+
+### `/Action/call` 契约（Docker & QEMU 虚拟机）
+
+- 爱快 4.0 的 Docker（`docker*`）与虚拟机（`qemu`）挂在根路径 `POST /Action/call`，需先经 `POST /Action/login`（`sess_key` Cookie）鉴权，Bearer Token 在该路径返回 `code=1008`。
+- `ActionClient`（`action.go`）统一管理会话 Cookie 与 `code=1008` 单次自动重登；`service.ActionCaller` 允许直连与跨网 Agent 共用同一套 `DockerService` 和 `VMService` 实现，避免重复编码与上游 OCI 逻辑分叉。
 
 ### Option 与命名
 

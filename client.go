@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"path"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/oekit/logx"
@@ -49,7 +50,9 @@ type Client struct {
 	apiBaseURL *url.URL
 	metrics    *Metrics    // optional request counters/latency
 	slogger    logx.Logger // optional structured logger
-	closeOnce  closeOnce   // guards Close against repeated calls
+	action     *ActionClient
+	actionOnce sync.Once
+	closeOnce  closeOnce // guards Close against repeated calls
 }
 
 // ClientOption configures a Client at construction time.
@@ -151,6 +154,15 @@ func WithMetrics(m *Metrics) ClientOption {
 	return func(c *Client) { c.metrics = m }
 }
 
+// WithWebCredentials attaches web admin credentials for POST /Action/login so
+// root /Action/call modules (Docker and QEMU/KVM Virtual Machines) work
+// transparently through api.Docker() and api.VM().
+func WithWebCredentials(username, password string) ClientOption {
+	return func(c *Client) {
+		c.action = c.WithWebSession(username, password)
+	}
+}
+
 // Metrics returns the attached Metrics collector, or nil if none was set.
 func (c *Client) Metrics() *Metrics { return c.metrics }
 
@@ -197,6 +209,12 @@ func NewClient(baseURL string, opts ...ClientOption) (*Client, error) {
 	c.HTTPClient.Transport = retryAfterTransport{
 		RetryAfterTransport: httpjson.RetryAfterTransport{Base: c.HTTPClient.Transport},
 	}
+	// Refresh any web session wired during the option loop so it inherits the
+	// finalized transport, timeout, metrics and logger.
+	if c.action != nil && c.action.username != "" {
+		user, pass := c.action.username, c.action.password
+		c.action = c.WithWebSession(user, pass)
+	}
 	return c, nil
 }
 
@@ -215,6 +233,9 @@ func (c *Client) Close(ctx context.Context) error {
 	// (contextx.OrBackground, oekit matrix contract).
 	ctx = contextx.OrBackground(ctx)
 	c.closeOnce.once.Do(func() {
+		if c.action != nil {
+			_ = c.action.Close(ctx)
+		}
 		if c.HTTPClient == nil {
 			return
 		}

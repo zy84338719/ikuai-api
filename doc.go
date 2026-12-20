@@ -98,7 +98,8 @@
 //
 // # Packages
 //
-//   - service — the generated typed client, one service per endpoint group.
+//   - service — the generated typed v4 client plus Docker and QEMU/KVM Virtual
+//     Machine services (backed by root /Action/call sessions).
 //   - session — credential persistence and resolution.
 //   - output  — table and JSON rendering for responses.
 package ikuaiapi

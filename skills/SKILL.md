@@ -152,6 +152,8 @@ timestamp humanization. See `skills/rendering.md`.
 | `log` | system, ARP, auth, DHCP, PPPoE, web activity, DDNS, notice, wireless, URL visits |
 | `auth` | online sessions (with kick), accounts, packages, web portal config |
 | `advanced` | FTP, HTTP, Samba, SNMPD |
+| `docker` (`/Action/call`) | plugin status/install, Docker server config/mirrors/disks/power, containers (CRUD/inspect/stats/logs/restart), images (search/tags/pull/preflight/delete-in-use/OCI amd64 digest update check), networks, Compose stacks |
+| `vm` (`qemu` `/Action/call`) | QEMU/KVM VM list, storage/network/USB/VFIO resources, KVM env check, create/edit/delete, power (`up`/`down`/`force-down`/`restart`), snapshots, logs, noVNC console URLs |
 
 ## Discovery
 

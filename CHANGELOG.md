@@ -2,6 +2,55 @@
 
 ## Unreleased
 
+## v1.4.0 — 2026-12-20
+
+Adds native support for iKuai 4.0's root `/Action/call` modules — **Docker** and
+**QEMU/KVM Virtual Machines** — along with a reusable cookie-session
+`ActionClient`, typed `service.DockerService` / `service.VMService` packages,
+and `APIError` classification helpers. Zero third-party dependencies added;
+all existing `v1.3.x` callers remain source-compatible.
+
+### Added
+
+- **Root `/Action/login` + `/Action/call` `ActionClient`** (`action.go`):
+  - Thread-safe cookie-session client with lazy `POST /Action/login` (`sess_key`
+    cookie jar) and automatic single re-login/retry on `code=1008` or HTTP
+    401/403.
+  - Optional Bearer token fallback (`WithActionTokenFallback`) and
+    `ClientOption` integration (`WithWebCredentials`, `Client.WithWebSession`,
+    `Client.ActionClient`) so one `service.APIClient` exposes `api.Docker()` and
+    `api.VM()` alongside the 157 `/api/v4.0/*` REST services.
+  - Built-in 64 MiB response cap, `SanitizeNil`, secret error redaction,
+    `DryRun`, `RawMode`, `Metrics`, `Close(ctx)` (`sync.Once`, nil-ctx safe),
+    and unified envelope helpers (`ParseActionEnvelope`, `UnwrapActionRaw`,
+    `UnwrapActionResults`, `ExtractActionList`, `ActionString`/`ActionInt`/`ActionBool`).
+
+- **Typed `service.DockerService`** (`service/docker.go`, `service/docker_update.go`):
+  - Full coverage across `docker`, `docker_server`, `docker_container`,
+    `docker_image`, `docker_network`, and `docker_compose` (status, install,
+    overview, server config/mirrors/disks/power, container CRUD/inspect/stats/logs/restart,
+    image search/tags/pull/in-use delete, network CRUD/in-use delete, Compose
+    CRUD/disks/logs).
+  - Built-in iKuai string encoder (`EncodeDockerString`, no double-encoding),
+    `SplitImageRef`, 3-state upstream tag preflight (`ProbeUpstreamTagExists`),
+    and OCI `linux/amd64` config-digest + semver line update checking (`CheckUpdates`).
+
+- **Typed `service.VMService`** (`service/vm.go`):
+  - Full coverage across QEMU/KVM virtual machines (`qemu`): `List`, `Resources`,
+    `CheckEnv`, `Create`, `Update`, `Delete`, `Start`/`Stop`/`ForceStop`/`Restart`/`Power`,
+    `ListSnapshots`, `CreateSnapshot`/`ApplySnapshot`/`DeleteSnapshot`/`SnapshotAction`,
+    `Logs`, and `ConsoleInfo` (noVNC path & URL).
+
+- **Pluggable `service.ActionCaller` & `service.ActionAPI`** (`service/action.go`):
+  - Allows direct `*ikuaiapi.ActionClient` calls and custom adapters (such as
+    cross-network Agent RPC proxies) to share the exact same `DockerService` and
+    `VMService` implementations.
+
+- **`APIError` classification & sentinel helpers** (`errors.go`):
+  - Added `IsNotFound()`, `IsConflict()`, `Is(target)` cause matching (preserving
+    `Unwrap() -> *BizError` type identity), and sentinels
+    `ErrActionCredentialsRequired`, `ErrResourceInUse`, `ErrNotFound`.
+
 ## v1.3.5 — 2026-11-25
 
 Four fixes from the nil-context / constructor / log-gate audit plus

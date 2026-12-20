@@ -5,7 +5,9 @@
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A Go SDK for the **iKuai v4.0 REST API** — the local management API served by
-routers running iKuai OS 4.x. v3's `/Action/call` protocol is not supported.
+routers running iKuai OS 4.x. Covers the 157 `/api/v4.0/*` REST endpoints as well
+as root `/Action/call` modules for **Docker** (`service.DockerService`) and
+**QEMU/KVM Virtual Machines** (`service.VMService`).
 
 The distinguishing thing about this SDK is that it does not treat the v4
 API as uniform, because it isn't. The page-size parameter, the sort keys,
@@ -20,6 +22,7 @@ opts)` instead of hand-assembling a query string that quietly does nothing.
 
 - [Install](#install)
 - [Quick start](#quick-start)
+- [Docker & Virtual Machines (`/Action/call`)](#docker--virtual-machines-actioncall)
 - [Three contracts to know before you write anything](#three-contracts-to-know-before-you-write-anything)
 - [Reading](#reading)
 - [Writing](#writing)
@@ -88,6 +91,40 @@ func main() {
     fmt.Printf("hostname: %v  uptime: %v\n", overview["hostname"], overview["uptime"])
 }
 ```
+
+## Docker & Virtual Machines (`/Action/call`)
+
+iKuai 4.0 hosts Docker (`docker`, `docker_server`, `docker_container`,
+`docker_image`, `docker_network`, `docker_compose`) and QEMU/KVM Virtual Machines
+(`qemu`) on root `POST /Action/call` authenticated by a web admin `POST /Action/login`
+session cookie (`sess_key`) rather than a Bearer token:
+
+```go
+client, err := ikuaiapi.NewClient("https://192.168.1.1",
+    ikuaiapi.WithToken(token),
+    ikuaiapi.WithWebCredentials("admin", password),
+)
+if err != nil {
+    log.Fatal(err)
+}
+defer func() { _ = client.Close(context.Background()) }()
+
+api := service.NewAPIClient(client)
+
+// Docker
+overview, err := api.Docker().Overview(ctx)
+containers, err := api.Docker().ListContainers(ctx)
+updates, err := api.Docker().CheckUpdates(ctx)
+
+// QEMU / KVM Virtual Machines
+vms, err := api.VM().List(ctx)
+consoleInfo, err := api.VM().ConsoleInfo(ctx, "1", "192.168.1.1")
+```
+
+Or construct a standalone `ActionClient` with `ikuaiapi.NewActionClient` and
+`service.NewActionAPI(ac)` when no Bearer API token is needed. For cross-network
+Agent proxies, implement the one-method `service.ActionCaller` interface or wrap
+a function with `service.ActionCallerFunc`.
 
 ### Getting a token
 
