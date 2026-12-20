@@ -2,7 +2,7 @@
 package ikuaiapi
 
 // SDKVersion is the semantic version of this SDK.
-const SDKVersion = "1.6.0"
+const SDKVersion = "1.7.0"
 
 // Version enumerates the iKuai API generations the SDK recognises.
 type Version int

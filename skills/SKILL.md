@@ -158,6 +158,7 @@ timestamp humanization. See `skills/rendering.md`.
 | `admin` (`/Action/call`) | API tokens (`api_tokens` show/status/add/del), custom & L7 protocols (`dprotos`/`dprotos_l7`), notification push (`notice_*`), DDNS, reboot plans, WOL, auto-backup, SSL certificates (`key_manager`), cloud firewall, watchdog |
 | `storage` (`/Action/call`) | file management (`file_mgmt` browse/newdir/remove/rename), software RAID (`raid_mgmt`), App Market (`appmarket`), VRRP double hot standby (`vrrp_config`) |
 | `tools` (`/Action/call`) | packet capture (`tcpdump`), multicast/IPTV/UDPXY (`igmp_proxy`/`iptv`/`udp_proxy`), network diagnostics (`Ping`, `Traceroute`, `speedtest`, `iperf`) |
+| `netops` (`/Action/call`) | ARP binding & anti-snoop (`arp`), multi-line DNS overrides (`dns_replace`), DHCP server pools (`dhcp_server`), app-protocol flow breakdown (`monitor_app_flow`), Web admin accounts (`webuser`), cloud service binding (`register`) |
 
 ## Discovery
 

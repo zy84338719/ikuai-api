@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## v1.7.0 — 2026-12-20
+
+Adds `service.NetworkOpsService` covering ARP binding & anti-snoop, multi-line
+DNS overrides, DHCP server pools, app-protocol flow breakdown, Web admin
+accounts, and cloud service binding status over `/Action/call`.
+
+### Added
+
+- **Typed `service.NetworkOpsService`** (`service/network_ops.go`, `service/network_ops_test.go`):
+  - `ListARP` / `ARPAction` (`arp` bind/unbind/del)
+  - `ListMultiLineDNS` / `MultiLineDNSAction` (`dns_replace` per-WAN DNS rules)
+  - `ListDHCPServers` / `DHCPServerAction` (`dhcp_server` pool toggle/del)
+  - `GetAppFlowSummary` (`monitor_app_flow` L1/L2/L3 protocol traffic breakdown)
+  - `ListWebAdminUsers` / `DeleteWebAdminUser` (`webuser`)
+  - `GetCloudServiceBinding` (`register`)
+  - Accessors: `APIClient.NetOps()`, `ActionAPI.NetOps()`, `NewNetworkOpsService(caller)`.
+
 ## v1.6.0 — 2026-12-20
 
 Extends the root `/Action/call` typed service layer to cover the remaining
