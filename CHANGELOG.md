@@ -2,6 +2,33 @@
 
 ## Unreleased
 
+## v1.5.0 — 2026-12-20
+
+Adds typed iKuai 4.0 **Disk & Partition Management** (`service.DiskService`)
+backed by root `/Action/call` (`func_name="disk_mgmt"`), with full partition
+validation, system-partition protection, and capacity summary aggregation.
+
+### Added
+
+- **Typed `service.DiskService`** (`service/disk.go`, `service/disk_test.go`):
+  - `List(ctx)` (`disk_mgmt.show TYPE=data`): parses physical disks (model trim,
+    SSD/HDD, removable, system, RAID, creating), filters extended container rows
+    (`type==1`), flags built-in system partitions (`part3` system config,
+    `part5` system log), and computes capacity & busy summary KPIs.
+  - `Partition(ctx, req)` (`disk_mgmt.partition_disk`): enforces iKuai 4.0
+    partition count limits (4 on system disk, 8 on non-system disk), converts
+    `SizesGB`/`PartsMB`, forces trailing `partN=0` for remaining space, and
+    flags `RequiresRestart` on system disks.
+  - `Format(ctx, part)` (`disk_mgmt.partition_format`): formats a partition and
+    reports `RequiresRestart` when formatting a system built-in partition.
+  - `Bind(ctx, req)` (`disk_mgmt.partition_set`): validates `mt_purpose` (`0..5`)
+    and `mt_name` rules (required for purpose `1`, max 16 UTF-8 bytes, valid
+    character set, cleared for other purposes) and blocks rebinding system
+    `part3`/`part5`.
+  - Helpers & accessors: `APIClient.Disk()`, `ActionAPI.Disk()`,
+    `NewDiskService(caller)`, `DiskPurposeLabel`, `IsSystemProtectedPartition`,
+    and `FormatByteSize`.
+
 ## v1.4.0 — 2026-12-20
 
 Adds native support for iKuai 4.0's root `/Action/call` modules — **Docker** and

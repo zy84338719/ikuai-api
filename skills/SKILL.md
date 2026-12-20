@@ -154,6 +154,7 @@ timestamp humanization. See `skills/rendering.md`.
 | `advanced` | FTP, HTTP, Samba, SNMPD |
 | `docker` (`/Action/call`) | plugin status/install, Docker server config/mirrors/disks/power, containers (CRUD/inspect/stats/logs/restart), images (search/tags/pull/preflight/delete-in-use/OCI amd64 digest update check), networks, Compose stacks |
 | `vm` (`qemu` `/Action/call`) | QEMU/KVM VM list, storage/network/USB/VFIO resources, KVM env check, create/edit/delete, power (`up`/`down`/`force-down`/`restart`), snapshots, logs, noVNC console URLs |
+| `disk` (`disk_mgmt` `/Action/call`) | physical disks & partitions list (with summary KPIs & system partition protection), disk partitioning (`partition_disk`), partition formatting (`partition_format`), business purpose & mount binding (`partition_set`) |
 
 ## Discovery
 
