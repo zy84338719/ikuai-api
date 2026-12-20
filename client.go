@@ -21,6 +21,17 @@ import (
 	"github.com/oekit/pkg/httpjson"
 )
 
+func newDefaultTransport(insecure bool) *http.Transport {
+	return &http.Transport{
+		TLSClientConfig:       &tls.Config{InsecureSkipVerify: insecure}, //nolint:gosec
+		MaxIdleConns:          32,
+		MaxIdleConnsPerHost:   16,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ExpectContinueTimeout: time.Second,
+	}
+}
+
 // V4APIBase is the canonical root for all iKuai v4 REST endpoints.
 const V4APIBase = "/api/v4.0"
 
@@ -181,10 +192,8 @@ func NewClient(baseURL string, opts ...ClientOption) (*Client, error) {
 		BaseURL: baseURL,
 		APIBase: V4APIBase,
 		HTTPClient: &http.Client{
-			Timeout: defaultTimeout,
-			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, //nolint:gosec
-			},
+			Timeout:   defaultTimeout,
+			Transport: newDefaultTransport(true),
 		},
 		UserAgent:  "ikuai-api-go/4",
 		timeout:    defaultTimeout,

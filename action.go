@@ -154,11 +154,9 @@ func NewActionClient(baseURL string, opts ...ActionClientOption) (*ActionClient,
 	a := &ActionClient{
 		BaseURL: baseURL,
 		HTTPClient: &http.Client{
-			Timeout: defaultTimeout,
-			Jar:     jar,
-			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, //nolint:gosec
-			},
+			Timeout:   defaultTimeout,
+			Jar:       jar,
+			Transport: newDefaultTransport(true),
 		},
 		UserAgent: "ikuai-api-go/4",
 		timeout:   defaultTimeout,
@@ -225,9 +223,7 @@ func (c *Client) WithWebSession(username, password string) *ActionClient {
 	if a.HTTPClient.Transport == nil {
 		a.HTTPClient.Transport = retryAfterTransport{
 			RetryAfterTransport: httpjson.RetryAfterTransport{
-				Base: &http.Transport{
-					TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, //nolint:gosec
-				},
+				Base: newDefaultTransport(true),
 			},
 		}
 	}

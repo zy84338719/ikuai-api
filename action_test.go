@@ -204,3 +204,10 @@ func TestActionErrorRedaction(t *testing.T) {
 		t.Fatalf("password leaked in error: %q", got)
 	}
 }
+
+func TestDefaultTransportConnectionPool(t *testing.T) {
+	tr := newDefaultTransport(true)
+	if !tr.TLSClientConfig.InsecureSkipVerify || tr.MaxIdleConnsPerHost < 16 || tr.IdleConnTimeout <= 0 {
+		t.Fatalf("unexpected transport pool settings: %+v", tr)
+	}
+}
